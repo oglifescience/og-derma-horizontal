@@ -300,30 +300,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .combo-price span{font-size:36px}
 .quiz-card[hidden]{display:none}
 
-/* ---------- phone: still horizontal only — native sideways swipe, no vertical scroll ---------- */
+/* ---------- phone: horizontal pages. Every page is exactly one screen wide and fits the screen. ---------- */
 @media (max-width:760px){
-  :root{--head:56px;--foot:44px}
+  :root{--head:56px;--foot:44px;--ph:calc(100svh - var(--head) - var(--foot) - 24px)}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   body{font-size:20px}
   .top{padding:0 16px;mix-blend-mode:normal;color:var(--ink);background:var(--paper);border-bottom:2px solid var(--ink)}
-  .nav,.top-actions .ghost,.pill,.story-bg,.hero-note{display:none}
+  .nav,.top-actions .ghost,.pill,.story-bg,.hero-note,.panel.divider{display:none}
   .logo{font-size:20px}
   .hud{padding:0 16px;gap:12px;mix-blend-mode:normal;color:var(--ink);background:var(--paper);border-top:2px solid var(--ink)}
   .hud-name{min-width:0;font-size:10px}
   .hs{height:100svh!important}
-  .hs-sticky{position:relative;height:100svh;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;touch-action:none}
-  .hs-sticky::-webkit-scrollbar{display:none}
+  .hs-sticky{position:relative;height:100svh;overflow:hidden;touch-action:none}
   .hs-track{transform:none!important}
-  .panel{gap:14px;padding:calc(var(--head) + 14px) 16px calc(var(--foot) + 14px)}
-  .panel>*{flex:none}
-  .sec-head{width:calc(100vw - 32px);max-width:none;scroll-snap-align:start;scroll-margin-left:16px}
-  .sec-head h2{font-size:40px;margin:8px 0}
-  .sec-sub{font-size:20px;max-width:none}
-  .rail{display:flex;gap:12px;list-style:none}
-  .rail>*{flex:none;scroll-snap-align:center}
 
-  /* hero */
-  .hero{width:100vw;scroll-snap-align:start}
+  /* every panel = a row of 100vw pages */
+  .panel{flex-direction:row!important;align-items:center;justify-content:flex-start;gap:0!important;padding:calc(var(--head) + 12px) 0 calc(var(--foot) + 12px)}
+  .panel>*{flex:none}
+  .sec-head{width:100vw;max-width:none;padding:0 20px}
+  .sec-head h2{font-size:clamp(36px,11vw,48px);margin:10px 0}
+  .sec-sub{font-size:20px;max-width:none}
+  .rail{list-style:none}
+
+  /* 01 hero */
+  .hero{width:100vw;flex-direction:column!important;align-items:stretch;justify-content:space-between;padding-left:16px;padding-right:16px}
   .hero-meta{gap:6px 16px;padding-right:110px}
   .hero-title{font-size:25vw}
   .ht-og{flex-wrap:wrap}
@@ -331,46 +331,91 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .hero-bottom{gap:12px}
   .cta{font-size:21px}
   .sticker-wrap{right:16px;top:72px;width:92px;transform:none!important}
-  .divider{width:72px}
-  .vmarq{font-size:52px}
 
-  /* shop */
-  .sgroup{width:calc(100vw - 32px);scroll-snap-align:center}
-  .sg-grid{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto;gap:10px}
-  .concern{height:clamp(180px,30svh,240px);padding:12px}
-  .concern svg{width:30px;height:30px}
-  .concern h3{font-size:15px;overflow-wrap:anywhere}
-  .concern p{font-size:16px}
+  /* 02 shop: one page per group */
+  .shop-groups{display:flex;gap:0}
+  .sgroup{width:100vw;height:var(--ph);padding:0 16px}
+  .sg-grid{flex:1;min-height:0;grid-template-rows:none;grid-auto-flow:row;grid-template-columns:1fr;grid-auto-rows:1fr;grid-auto-columns:auto;gap:12px}
+  .sgroup:nth-child(2) .sg-grid{grid-template-columns:1fr 1fr}
+  .concern{height:auto;min-height:0;padding:14px;overflow:hidden}
+  .concern svg{width:34px;height:34px}
+  .concern h3{font-size:clamp(15px,4.6vw,22px);overflow-wrap:anywhere}
+  .sgroup:nth-child(2) .concern h3{font-size:15px}
+  .concern p{font-size:18px}
   .combo-foot{flex-wrap:wrap}
 
-  /* cards */
-  .prod{width:78vw}
-  .pack{height:clamp(100px,18svh,140px)}
-  .prod p{font-size:18px}
-  .ticket{width:72vw;height:auto;min-height:clamp(280px,50svh,380px);transform:none!important}
-  .ticket strong{font-size:44px}
-  .el{width:150px;height:200px}
-  .tcard{width:70vw;height:clamp(240px,46svh,340px)}
-  .key{width:calc(100vw - 32px);scroll-snap-align:center}
+  /* 03 bestsellers: one product per page */
+  .prods{display:flex;gap:0;align-items:center}
+  .prod{width:calc(100vw - 32px);margin:0 16px;height:min(var(--ph),600px);gap:8px}
+  .prod:hover{transform:none}
+  .pack{flex:1;min-height:90px;height:auto}
+  .prod p{font-size:19px;flex:none}
+  .chips span{font-size:11px}
+
+  /* 04 whole truth: one ticket per page */
+  .tickets{display:flex;gap:0}
+  .ticket{width:calc(100vw - 64px);margin:0 32px;height:min(var(--ph),480px);min-height:0}
+  .ticket:nth-child(odd){transform:rotate(-2deg)}
+  .ticket:nth-child(even){transform:rotate(2deg)}
+  .ticket strong{font-size:clamp(44px,14vw,60px)}
+
+  /* 05 read the label: all six tiles on one page */
+  .elements{width:100vw;height:var(--ph);padding:0 16px;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
+  .el{width:auto;height:auto;min-height:0}
+  .el-f,.el-b{padding:12px}
+  .el-f b{font-size:clamp(36px,7svh,64px)}
+  .el-b{font-size:18px}
+
+  /* 06 skin type: the 3 steps on one page, the key on the next */
+  .test{width:100vw;height:var(--ph);padding:0 16px;display:grid;grid-auto-rows:1fr;gap:12px}
+  .tcard{width:auto;height:auto;min-height:0;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-content:center;padding:16px}
+  .tcard .display{grid-row:span 2;font-size:clamp(56px,10svh,88px);margin:0;align-self:center}
+  .tcard p{font-size:19px}
+  .key{width:calc(100vw - 32px);margin:0 16px;max-height:var(--ph);padding:20px}
+  .key dl{margin:8px 0}
+  .key dl div{padding:7px 0}
   .key dt,.key dd{font-size:18px}
-  .step{width:70vw;height:clamp(300px,56svh,420px)}
-  .step.none{width:80vw}
-  .quiz-card{width:72vw;scroll-snap-align:center}
-  .timeline{height:72%}
-  .timeline li{width:240px}
-  .tl-n{font-size:52px}
-  .timeline p{font-size:19px}
-  .note{width:76vw;rotate:0deg!important;translate:none!important}
-  .article{width:66vw}
+  .key-note{font-size:17px}
+
+  /* 07 routine: picker, then steps, then the combo */
+  .steps{width:100vw;height:var(--ph);padding:0 16px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+  .step{width:auto;height:auto;min-height:0;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;padding:16px 20px;border-radius:120px 22px 22px 120px}
+  .step .display{grid-row:span 3;font-size:clamp(56px,10svh,80px);margin:0}
+  .step p{font-size:18px}
+  .step.none{width:auto;display:flex;border-radius:22px}
+  .quiz-card{width:calc(100vw - 32px);margin:0 16px}
+
+  /* 08 story: timeline over two pages */
+  .timeline{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:100vw;align-content:center;height:auto}
+  .timeline::before{display:none}
+  .timeline li,.timeline li:nth-child(odd),.timeline li:nth-child(even){width:auto;height:auto;margin:0 16px 0 30px;padding:0 0 22px 24px;border-left:3px solid var(--ink);justify-content:flex-start;align-self:start}
+  .timeline li::before,.timeline li:nth-child(even)::before{left:0;top:0;bottom:auto;translate:-50% 0}
+  .tl-n{font-size:44px}
+  .timeline h3{font-size:22px;margin:4px 0}
+  .timeline p{font-size:19px;max-width:none}
+
+  /* 09 reviews: two per page */
+  .notes{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:none;grid-auto-columns:100vw;align-content:center;gap:28px 0}
+  .note{width:calc(100vw - 48px);justify-self:center;font-size:21px;padding:18px;translate:none!important}
+  .n1,.n4{rotate:-1.5deg}.n2,.n3{rotate:1.5deg}
+  .note:hover{transform:none}
+
+  /* 10 skin school: two per page */
+  .articles{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:100vw;align-content:center;gap:24px 0}
+  .article{width:calc(100vw - 32px);justify-self:center;display:grid;grid-template-columns:40% 1fr;grid-template-rows:auto 1fr;column-gap:14px;row-gap:8px;align-items:start}
+  .art-img{grid-row:span 2;max-height:calc(var(--ph) / 2 - 12px)}
+  .article .label{align-self:end}
+  .article h3{font-size:22px}
 
   /* footer */
   .end{width:auto}
-  .end-left,.end-right{width:calc(100vw - 32px);scroll-snap-align:start}
+  .end-left,.end-right{width:100vw;padding:0 16px}
   .end-title{font-size:52px}
   .end-right{gap:24px}
   .cols{grid-template-columns:1fr 1fr}
   .cols a{font-size:19px}
 }
+
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

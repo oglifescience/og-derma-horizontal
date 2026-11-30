@@ -1,6 +1,6 @@
 // OG Derma — horizontal homepage exploration
 // Desktop/tablet: vertical scroll drives a horizontal track (sticky + translateX).
-// Phone (<=760px): normal vertical page; card rows swipe sideways (CSS scroll-snap).
+// Phone (<=760px): a row of full-screen pages; up/down swipes snap page by page.
 (() => {
   const hs = document.getElementById('hs');
   const track = document.getElementById('track');
@@ -27,6 +27,7 @@
       track.style.transform = '';
       parallax.forEach(p => p.el.style.transform = '');
       max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+      scroller.scrollLeft = Math.round(scroller.scrollLeft / (scroller.clientWidth || 1)) * scroller.clientWidth;
     } else {
       scroller.scrollLeft = 0;
       max = Math.max(0, track.scrollWidth - innerWidth);
@@ -51,7 +52,7 @@
 
   function goTo(panel) {
     if (phone.matches) {
-      scroller.scrollTo({ left: Math.min(panel.offsetLeft, max), behavior: reduce ? 'auto' : 'smooth' });
+      snapTo(Math.round(panel.offsetLeft / W()));
       return;
     }
     const left = Math.min(panel.offsetLeft, max);
@@ -96,44 +97,59 @@
 
   // trackpad sideways swipe → move along the track (desktop only)
   addEventListener('wheel', e => {
-    if (phone.matches) { scroller.scrollLeft += e.deltaY + e.deltaX; return; }
+    if (phone.matches) { phoneWheel(e); return; }
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) scrollBy(0, e.deltaX);
   }, { passive: true });
 
-  // Phone: only up/down swipes move the page. Finger up → go right; finger down → go back. Left/right swipes do nothing.
-  let last = null, lastT = 0, vel = 0, glide = 0;
+  // Phone: the page is a row of full-screen pages. Only up/down swipes move it (finger up = next page,
+  // finger down = previous). Drag past half a page, or flick, and it snaps to the next page; otherwise it snaps back.
+  const W = () => scroller.clientWidth || innerWidth;
+  const lastPage = () => Math.round(max / W());
+  let start = null, page = 0, anim = 0, vel = 0, lastY = 0, lastT = 0;
+  function snapTo(p) {
+    page = Math.max(0, Math.min(lastPage(), p));
+    cancelAnimationFrame(anim);
+    const from = scroller.scrollLeft, to = page * W(), t0 = performance.now(), dur = reduce ? 0 : 420;
+    const step = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      scroller.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3));
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
   scroller.addEventListener('touchstart', e => {
     if (!phone.matches) return;
-    cancelAnimationFrame(glide);
+    cancelAnimationFrame(anim);
+    page = Math.round(scroller.scrollLeft / W());
     const t = e.touches[0];
-    last = { x: t.clientX, y: t.clientY };
-    lastT = performance.now();
-    vel = 0;
+    start = { y: t.clientY, left: scroller.scrollLeft };
+    lastY = t.clientY; lastT = performance.now(); vel = 0;
   }, { passive: true });
   scroller.addEventListener('touchmove', e => {
-    if (!phone.matches || !last) return;
+    if (!phone.matches || !start) return;
     const t = e.touches[0], now = performance.now();
     // Only the vertical part of a swipe counts; sideways finger movement is ignored.
-    const d = (last.y - t.clientY) * 1.3;
-    scroller.scrollLeft += d;
-    const dt = Math.max(1, now - lastT);
-    vel = vel * 0.6 + (d / dt) * 0.4;
-    last = { x: t.clientX, y: t.clientY };
-    lastT = now;
+    const d = (start.y - t.clientY) * 1.3;
+    const lo = Math.max(0, (page - 1) * W()), hi = Math.min(max, (page + 1) * W());
+    scroller.scrollLeft = Math.max(lo, Math.min(hi, start.left + d));
+    vel = vel * 0.5 + ((lastY - t.clientY) / Math.max(1, now - lastT)) * 0.5;
+    lastY = t.clientY; lastT = now;
   }, { passive: true });
   scroller.addEventListener('touchend', () => {
-    if (!phone.matches || !last) return;
-    last = null;
-    if (reduce) return;
-    let v = vel * 16;
-    const step = () => {
-      if (Math.abs(v) < 0.4) return;
-      scroller.scrollLeft += v;
-      v *= 0.94;
-      glide = requestAnimationFrame(step);
-    };
-    glide = requestAnimationFrame(step);
+    if (!phone.matches || !start) return;
+    start = null;
+    const moved = scroller.scrollLeft - page * W();
+    if (moved > W() * 0.5 || (vel > 0.5 && moved > 20)) snapTo(page + 1);
+    else if (moved < -W() * 0.5 || (vel < -0.5 && moved < -20)) snapTo(page - 1);
+    else snapTo(page);
   }, { passive: true });
+  let wheelLock = 0;
+  function phoneWheel(e) {
+    const d = e.deltaY + e.deltaX;
+    if (Math.abs(d) < 8 || performance.now() < wheelLock) return;
+    wheelLock = performance.now() + 500;
+    snapTo(Math.round(scroller.scrollLeft / W()) + (d > 0 ? 1 : -1));
+  }
 
   addEventListener('keydown', e => {
     if (phone.matches || e.target.matches('input, textarea')) return;
