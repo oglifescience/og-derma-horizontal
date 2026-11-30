@@ -100,7 +100,7 @@
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) scrollBy(0, e.deltaX);
   }, { passive: true });
 
-  // Phone: any swipe moves the page sideways. Finger up (or left) → go right; finger down (or right) → go back.
+  // Phone: only up/down swipes move the page. Finger up → go right; finger down → go back. Left/right swipes do nothing.
   let last = null, lastT = 0, vel = 0, glide = 0;
   scroller.addEventListener('touchstart', e => {
     if (!phone.matches) return;
@@ -113,8 +113,8 @@
   scroller.addEventListener('touchmove', e => {
     if (!phone.matches || !last) return;
     const t = e.touches[0], now = performance.now();
-    const dx = last.x - t.clientX, dy = last.y - t.clientY;
-    const d = Math.abs(dy) > Math.abs(dx) ? dy * 1.3 : dx;
+    // Only the vertical part of a swipe counts; sideways finger movement is ignored.
+    const d = (last.y - t.clientY) * 1.3;
     scroller.scrollLeft += d;
     const dt = Math.max(1, now - lastT);
     vel = vel * 0.6 + (d / dt) * 0.4;
