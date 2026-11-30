@@ -100,6 +100,41 @@
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) scrollBy(0, e.deltaX);
   }, { passive: true });
 
+  // Phone: any swipe moves the page sideways. Finger up (or left) → go right; finger down (or right) → go back.
+  let last = null, lastT = 0, vel = 0, glide = 0;
+  scroller.addEventListener('touchstart', e => {
+    if (!phone.matches) return;
+    cancelAnimationFrame(glide);
+    const t = e.touches[0];
+    last = { x: t.clientX, y: t.clientY };
+    lastT = performance.now();
+    vel = 0;
+  }, { passive: true });
+  scroller.addEventListener('touchmove', e => {
+    if (!phone.matches || !last) return;
+    const t = e.touches[0], now = performance.now();
+    const dx = last.x - t.clientX, dy = last.y - t.clientY;
+    const d = Math.abs(dy) > Math.abs(dx) ? dy * 1.3 : dx;
+    scroller.scrollLeft += d;
+    const dt = Math.max(1, now - lastT);
+    vel = vel * 0.6 + (d / dt) * 0.4;
+    last = { x: t.clientX, y: t.clientY };
+    lastT = now;
+  }, { passive: true });
+  scroller.addEventListener('touchend', () => {
+    if (!phone.matches || !last) return;
+    last = null;
+    if (reduce) return;
+    let v = vel * 16;
+    const step = () => {
+      if (Math.abs(v) < 0.4) return;
+      scroller.scrollLeft += v;
+      v *= 0.94;
+      glide = requestAnimationFrame(step);
+    };
+    glide = requestAnimationFrame(step);
+  }, { passive: true });
+
   addEventListener('keydown', e => {
     if (phone.matches || e.target.matches('input, textarea')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); scrollBy({ top: innerWidth * 0.6, behavior: 'smooth' }); }

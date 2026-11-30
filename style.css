@@ -311,7 +311,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .hud{padding:0 16px;gap:12px;mix-blend-mode:normal;color:var(--ink);background:var(--paper);border-top:2px solid var(--ink)}
   .hud-name{min-width:0;font-size:10px}
   .hs{height:100svh!important}
-  .hs-sticky{position:relative;height:100svh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x}
+  .hs-sticky{position:relative;height:100svh;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;touch-action:none}
   .hs-sticky::-webkit-scrollbar{display:none}
   .hs-track{transform:none!important}
   .panel{gap:14px;padding:calc(var(--head) + 14px) 16px calc(var(--foot) + 14px)}
